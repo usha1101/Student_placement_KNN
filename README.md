@@ -1,115 +1,123 @@
-# 🎓 Student Placement Prediction with K-Nearest Neighbors (KNN)
+# Student Placement Prediction with K-Nearest Neighbors (KNN)
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
-[![Scikit-Learn](https://img.shields.io/badge/Library-scikit--learn-F7931E?logo=scikit-learn&logoColor=white)](https://scikit-learn.org/)
-[![Pandas](https://img.shields.io/badge/Library-pandas-150458?logo=pandas&logoColor=white)](https://pandas.pydata.org/)
+[![scikit-learn](https://img.shields.io/badge/Library-scikit--learn-F7931E?logo=scikit-learn&logoColor=white)](https://scikit-learn.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-A supervised machine learning classification project that models university student placement outcomes using the **K-Nearest Neighbors (KNN)** algorithm. Demonstrates feature engineering on multi-type student attributes, feature scaling, and empirical hyperparameter tuning for the optimal neighbor count ($K$).
+A supervised machine learning classification pipeline that predicts university student placement outcomes using **K-Nearest Neighbors (KNN)** with categorical encoding, `StandardScaler` feature standardization, and systematic hyperparameter tuning over $k \in [1, 20]$.
 
 ---
 
-## 📌 Project Overview
+## Problem Statement
 
-Predicting student placement outcomes helps academic advisors and students identify areas needing skill development before campus recruitment cycles. 
-
-This project implements a complete, structured machine learning pipeline:
-- **Data Preprocessing:** Handled missing values, feature selection, and categorical encoding.
-- **Feature Scaling:** Applied `StandardScaler` to prevent high-magnitude features from dominating Euclidean distance calculations.
-- **Hyperparameter Search:** Evaluated neighbor parameters $k \in [1, 20]$ to determine the optimal bias-variance tradeoff.
-- **Model Evaluation:** Scored with accuracy, confusion matrices, and detailed classification reports.
+Distance-based classifiers like KNN are sensitive to mixed feature scales (e.g., CGPA vs. coding skill scores) and unencoded categorical attributes. Predicting campus placement outcomes requires a clean preprocessing pipeline and careful neighbor-count selection to balance bias and variance across 10,000 student profiles.
 
 ---
 
-## 📊 Dataset Schema
+## Key Features
 
-The dataset (`student_placement_dataset.csv`) contains multi-dimensional student records:
+- **Structured Preprocessing**: Drops non-predictive identifiers (`student_id`), applies one-hot encoding (`pd.get_dummies`) to categorical features (`branch`, `gender`, `hackathon_participation`), and label-encodes the binary target (`placement_status`).
+- **Leakage-Free Standardization**: Fits `StandardScaler` strictly on the 80% training partition before transforming the 20% test partition.
+- **Automated Hyperparameter Search**: Evaluates `KNeighborsClassifier` across $k = 1 \dots 20$ and selects the optimal $k$ automatically.
+- **Comprehensive Evaluation**: Outputs accuracy, confusion matrix, full per-class precision/recall/F1 report, and sample actual-vs-predicted comparisons.
 
-| Feature Name | Type | Description |
+---
+
+## Dataset Schema (`student_placement_dataset.csv`)
+
+10,000 student records split 80/20 (8,000 train / 2,000 test):
+
+| Feature | Type | Description |
 | :--- | :--- | :--- |
-| `student_id` | Numerical | Identifier (dropped during preprocessing) |
-| `age` | Numerical | Student age |
-| `gender` | Categorical | Student gender |
-| `branch` | Categorical | Academic department (CSE, IT, ECE, EEE, Mechanical) |
-| `cgpa` | Numerical | Cumulative Grade Point Average |
-| `internship_count` | Numerical | Number of completed internships |
-| `project_count` | Numerical | Number of completed technical projects |
-| `certifications_count`| Numerical | Number of technical certifications |
-| `coding_skills_score` | Numerical | Standardized coding assessment score |
-| `communication_skills_score` | Numerical | Communication assessment score |
-| `soft_skills_score` | Numerical | Behavioral & soft skills score |
-| `hackathon_participation` | Categorical | Prior hackathon participation (Yes / No) |
-| **`placement_status`** | **Target** | Placement outcome (**Placed** / **Not Placed**) |
+| `student_id` | Identifier | Dropped prior to modeling |
+| `age`, `cgpa` | Numerical | Student age and cumulative GPA |
+| `gender`, `branch`, `hackathon_participation` | Categorical | One-hot encoded attributes |
+| `internship_count`, `project_count`, `certifications_count` | Numerical | Practical experience indicators |
+| `coding_skills_score`, `communication_skills_score`, `soft_skills_score` | Numerical | Assessment scores |
+| **`placement_status`** | **Target** | Binary outcome (`Placed` / `Not Placed`) |
 
 ---
 
-## 🏗️ Pipeline Architecture
+## Pipeline Workflow
 
 ```mermaid
-flowchart TD
-    A[Student Placement Dataset] --> B[Data Cleaning & Feature Pruning]
-    B --> C[One-Hot Encoding: branch, hackathon]
-    B --> D[Label Encoding: placement_status]
-    C --> E[80/20 Train-Test Split]
-    E --> F[Feature Standardization: StandardScaler]
-    F --> G[Grid Search for Optimal K: k=1..20]
-    G --> H[Final KNeighborsClassifier Evaluation]
+flowchart LR
+    A["student_placement_dataset.csv<br/>(10,000 rows)"] --> B["Clean & Encode<br/>One-Hot + LabelEncoder"]
+    B --> C["80/20 Train-Test Split"]
+    C --> D["StandardScaler<br/>(Fit on Train Only)"]
+    D --> E["Grid Search<br/>k = 1..20"]
+    E --> F["Best Model (k = 20)<br/>91.75% Test Accuracy"]
 ```
 
 ---
 
-## 🚀 Getting Started
+## Technology Stack
 
-### 1. Clone the Repository
+- **Language:** Python 3.10+
+- **Libraries:** `scikit-learn`, `pandas`, `numpy`, `matplotlib`, `seaborn`
+
+---
+
+## Installation & Execution
+
 ```bash
 git clone https://github.com/usha1101/Student_placement_KNN.git
 cd Student_placement_KNN
-```
 
-### 2. Set Up Virtual Environment
-```bash
-# Windows
 python -m venv venv
-.\venv\Scripts\activate
+# Windows: .\venv\Scripts\Activate.ps1
+# Linux/macOS: source venv/bin/activate
 
-# macOS / Linux
-python3 -m venv venv
-source venv/bin/activate
-```
-
-### 3. Install Dependencies
-```bash
 pip install -r requirements.txt
-```
-
-### 4. Execute the Pipeline
-```bash
 python Student_Placement_KNN.py
 ```
 
+> **Configuration Note:** No environment variables or API keys are required. To run headless without opening interactive plot windows, set `MPLBACKEND=Agg`.
+
 ---
 
-## 📂 Repository Contents
+## Project Structure
 
 ```text
 Student_placement_KNN/
-├── .gitignore                      # Python & cache ignore rules
-├── README.md                       # Comprehensive project documentation
-├── Student_Placement_KNN.py        # ML training and evaluation script
-├── requirements.txt                # Python environment requirements
-└── student_placement_dataset.csv   # Student placement benchmark dataset
+├── .gitignore
+├── LICENSE
+├── README.md
+├── Student_Placement_KNN.py        # End-to-end preprocessing, K-tuning & evaluation script
+├── requirements.txt                # Python dependencies
+└── student_placement_dataset.csv   # 10,000-row student placement dataset
 ```
 
 ---
 
-## 👩‍💻 Author
+## Verified Execution & Model Results
 
-**Ushashree M**  
-- B.Tech Artificial Intelligence & Data Science, Reva University  
-- GitHub: [@usha1101](https://github.com/usha1101)  
+Executed via `MPLBACKEND=Agg python Student_Placement_KNN.py` (2,000 test samples):
+
+- **Optimal Neighbor Count:** `K = 20`
+- **Test Accuracy:** **91.75%** (`0.9175`)
+
+| Class | Precision | Recall | F1-Score | Support |
+| :--- | :---: | :---: | :---: | :---: |
+| **Not Placed** | 0.90 | 0.93 | 0.92 | 951 |
+| **Placed** | 0.94 | 0.90 | 0.92 | 1,049 |
+| **Weighted / Macro Avg** | **0.92** | **0.92** | **0.92** | **2,000** |
+
+**Confusion Matrix:**
+```text
+[[889  62]
+ [103 946]]
+```
 
 ---
 
-## 📄 License
+## Author
+
+**Ushashree M** — Computer Science & Engineering, REVA University  
+GitHub: [@usha1101](https://github.com/usha1101)
+
+---
+
+## License
 
 This project is licensed under the [MIT License](LICENSE).
